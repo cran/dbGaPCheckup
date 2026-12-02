@@ -1,4 +1,4 @@
-## ---- include = FALSE---------------------------------------------------------
+## ----include = FALSE----------------------------------------------------------
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>"
@@ -19,7 +19,7 @@ DS.path <- system.file("extdata", "DS_Example.txt",
 DS.data <- read.table(DS.path, header=TRUE, sep="\t",
    quote="", as.is = TRUE)
 
-## ---- echo=FALSE--------------------------------------------------------------
+## ----echo=FALSE---------------------------------------------------------------
 knitr::kable(DS.data[1:6,], caption="First six lines of an example dbGaP data set.") 
 
 ## ----dd, echo=FALSE, message=FALSE--------------------------------------------
@@ -27,7 +27,7 @@ DD.path <- system.file("extdata", "DD_Example1.xlsx",
    package = "dbGaPCheckup", mustWork=TRUE)
 DD.dict <- readxl::read_xlsx(DD.path)
 
-## ---- echo=FALSE--------------------------------------------------------------
+## ----echo=FALSE---------------------------------------------------------------
 knitr::kable(DD.dict[1:6,], caption = "First six lines of an example dbGaP data dictionary.")
 
 ## ----data1, message=FALSE-----------------------------------------------------

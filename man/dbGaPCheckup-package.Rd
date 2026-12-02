@@ -13,7 +13,6 @@ Useful links:
 \itemize{
   \item \url{https://lwheinsberg.github.io/dbGaPCheckup/}
   \item \url{https://github.com/lwheinsberg/dbGaPCheckup}
-  \item Report bugs at \url{https://github.com/lwheinsberg/dbGaPCheckup/issues}
 }
 
 }
@@ -22,6 +21,7 @@ Useful links:
 
 Authors:
 \itemize{
+  \item Lacey W. Heinsberg \email{law145@pitt.edu}
   \item Daniel E. Weeks \email{weeks@pitt.edu}
 }
 

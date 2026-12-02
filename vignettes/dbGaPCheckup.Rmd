@@ -44,12 +44,12 @@ install.packages("dbGaPCheckup")
 To install the development version from [GitHub](https://github.com/) use: 
 
 ```
-devtools::install_github("lwheinsberg/dbGaPCheckup/pkg")
+devtools::install_github("lwheinsberg/dbGaPCheckup")
 ```
 
 # Quick start 
 
-This document is designed to provide "quick start" guidance for using the `dbGaPCheckUp` R package. Please see the table below and `dbGaPCheckup_vignette` for more detailed information. 
+This document is designed to provide "quick start" guidance for using the `dbGaPCheckup` R package. Please see the table below and `dbGaPCheckup_vignette` for more detailed information. 
 
 ```{r individual_checks, echo=FALSE}
 fn.path <- system.file("extdata", "Functions.xlsx",
@@ -82,6 +82,8 @@ library(dbGaPCheckup)
 
 ##  Read in your Subject Phenotype data into `DS.data`.
 
+A special note: To ensure that the checks run correctly, empty cells in your dataset and data dictionary must be read into R as NA (missing values)—not as empty strings (""). This is especially critical for the VALUES column in your data dictionary. If blank cells are mistakenly read as empty strings, some checks (like values_check()) may incorrectly expect encodings for variables that don't require them (e.g., string, integer, or decimal variables). We strongly recommend using readr::read_csv() rather than base R's read.csv(), as it handles missing values and column types more consistently. 
+
 ```{r data}
 DS.path <- system.file("extdata", "DS_Example.txt",
    package = "dbGaPCheckup", mustWork=TRUE)
@@ -107,7 +109,7 @@ report <- check_report(DD.dict = DD.dict, DS.data = DS.data, non.NA.missing.code
 
 ### If needed, run the function `add_missing_fields` and repeat `check_report` 
 
-As described in more detail in the `dbGaPCheckup_vignette` vignette, some checks contain embedded "pre-checks" that must be passed before the check can be run. For example,  As mentioned above, this package requires `MIN`, `MAX`, and `TYPE` fields in the data dictionary. We have created a function to auto fill these fields that can be used to get further along in the checks. 
+As described in more detail in the `dbGaPCheckup_vignette` vignette, some checks contain embedded "pre-checks" that must be passed before the check can be run. For example, as mentioned above, this package requires `MIN`, `MAX`, and `TYPE` fields in the data dictionary. We have created a function to auto fill these fields that can be used to get further along in the checks. 
 
 ```{r add_missing}
 DD.dict.updated <- add_missing_fields(DD.dict, DS.data)
@@ -119,7 +121,7 @@ Once the fields are added, you can return to run your checks.
 report.v2 <- check_report(DD.dict = DD.dict.updated , DS.data = DS.data, non.NA.missing.codes=c(-4444, -9999))
 ```
 
-Now we see that 13 out of 15 checks pass, but the workflow fails at `description_check` and `missing_value_check`. Specifically, in `description_check` we see that variables `PREGNANT` and `REACT` were identified as having missing variable descriptions (`VARDESC`), and variables `HEIGHT` and `WEIGHT` incorrectly have identical descriptions. In `missing_value_check`, we see that the variable `CUFFSIZE` contains a `-9999` encoded value that is not specified in a `VALUES` column. While we have included functions that support "simple fixes", the issues identified here would need to be corrected manually in your data dictionary before moving on. 
+Now we see that 15 out of 17 checks pass, but the workflow fails at `description_check` and `missing_value_check`. Specifically, in `description_check` we see that variables `PREGNANT` and `REACT` were identified as having missing variable descriptions (`VARDESC`), and variables `HEIGHT` and `WEIGHT` incorrectly have identical descriptions. In `missing_value_check`, we see that the variable `CUFFSIZE` contains a `-9999` encoded value that is not specified in a `VALUES` column. While we have included functions that support "simple fixes", the issues identified here would need to be corrected manually in your data dictionary before moving on. 
 
 ## Reporting
 
@@ -152,6 +154,8 @@ attributes(DS_labelled_data$SEX)
 labelled::na_values(DS_labelled_data$HX_DEPRESSION)
 ```
 
+Note that the label_data() function applies labelled::set_variable_labels() — it is designed for cases where (1) you are working in R with packages that support variable labels (e.g., haven, labelled --- see below) or (2) you plan to export your data to environments like SPSS or SAS that can read and display variable labels. If you are writing the data to a .csv file, you will not see a difference since label metadata are unsupported.
+
 # Contact information 
 
 If you have any questions or comments, please feel free to contact us! 
@@ -164,3 +168,5 @@ Bug reports: https://github.com/lwheinsberg/dbGaPCheckup/issues
 # Acknowledgments
 
 This package was developed with partial support from the National Institutes of Health under award numbers R01HL093093, R01HL133040, and K99HD107030. The `eval_function` and `dat_function` functions that form the backbone of the awareness reports were inspired by an elegant 2016 homework answer submitted by Tanbin Rahman in our HUGEN 2070 course ‘Bioinformatics for Human Genetics’. We would also like to thank Nick Moshgat for testing and providing feedback on our package during development.
+
+ChatGPT 4o and Claude (Anthropic) were used to support changes in v1.2.0; all changes were reviewed and tested by the authors.

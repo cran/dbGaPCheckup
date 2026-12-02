@@ -11,7 +11,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 
 
-<meta name="date" content="2023-09-27" />
+<meta name="date" content="2026-12-02" />
 
 <title>dbGaPCheckup Quick Start</title>
 
@@ -49,6 +49,7 @@ overflow: visible;
 }
 </style>
 <style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
 pre > code.sourceCode { white-space: pre; position: relative; }
 pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
 pre > code.sourceCode > span:empty { height: 1.2em; }
@@ -339,7 +340,7 @@ code > span.er { color: #a61717; background-color: #e3d2d2; }
 
 <h1 class="title toc-ignore">dbGaPCheckup Quick Start</h1>
 <h4 class="author"><p>Lacey W. Heinsberg and Daniel E. Weeks</p></h4>
-<h4 class="date">September 27, 2023</h4>
+<h4 class="date">December 02, 2026</h4>
 
 
 <div id="TOC">
@@ -384,19 +385,19 @@ License: <a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html">GPL
 use:</p>
 <pre><code>install.packages(&quot;dbGaPCheckup&quot;)</code></pre>
 <p>To install the development version from <a href="https://github.com/">GitHub</a> use:</p>
-<pre><code>devtools::install_github(&quot;lwheinsberg/dbGaPCheckup/pkg&quot;)</code></pre>
+<pre><code>devtools::install_github(&quot;lwheinsberg/dbGaPCheckup&quot;)</code></pre>
 </div>
 <div id="quick-start" class="section level1" number="3">
 <h1><span class="header-section-number">3</span> Quick start</h1>
 <p>This document is designed to provide “quick start” guidance for using
-the <code>dbGaPCheckUp</code> R package. Please see the table below and
+the <code>dbGaPCheckup</code> R package. Please see the table below and
 <code>dbGaPCheckup_vignette</code> for more detailed information.</p>
 <table>
 <caption>List of function names and types.</caption>
 <colgroup>
-<col width="6%" />
-<col width="5%" />
-<col width="87%" />
+<col width="4%" />
+<col width="4%" />
+<col width="90%" />
 </colgroup>
 <thead>
 <tr class="header">
@@ -440,47 +441,55 @@ contain no illegal characters or padded zeros, and that each participant
 has an ID.</td>
 </tr>
 <tr class="even">
+<td align="left">duplicated_id_check</td>
+<td align="left">check</td>
+<td align="left">Checks for duplicated SUBJECT_ID values are present in
+the dataset (while expected/allowable in longitudinal data, it may
+indicate an error in cross-sectional submissions)</td>
+</tr>
+<tr class="odd">
 <td align="left">row_check</td>
 <td align="left">check</td>
 <td align="left">Checks for empty or duplicate rows in the data set and
 data dictionary.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">NA_check</td>
 <td align="left">check</td>
 <td align="left">Checks for NA values in the data set and, if NA values
 are present, also checks for an encoded NA value=meaning
 description.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left">type_check</td>
 <td align="left">check</td>
 <td align="left">If a TYPE field exists, this function checks for any
 TYPE entries that aren’t allowable per dbGaP instructions.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">values_check</td>
 <td align="left">check</td>
 <td align="left">Checks for potential errors in the VALUES columns by
-ensuring (1) required format of <code>VALUE=MEANING</code> (e.g., 0=No
-or 1=Yes); (2) no leading/trailing spaces near the equals sign (e.g.,
-0=No vs. 0 = No); (3) all variables of TYPE encoded have VALUES entries;
-and (4) all variables with VALUES entries are listed as TYPE
-encoded.</td>
+ensuring (1) required format of <code>VALUE=MEANING</code> (e.g., 0=Yes
+or 1=No) AND ensuring there is only one equals sign per cell; (2) no
+leading/trailing spaces near the equals sign; (3) all variables of TYPE
+encoded have VALUES entries; (4) all variables with VALUES entries are
+listed as TYPE encoded; and (5) there are no duplicated MEANINGs (e.g.,
+1=Yes; 2=Yes) within the same variable</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left">integer_check</td>
 <td align="left">check</td>
 <td align="left">Checks for variables that appear to be incorrectly
 listed as TYPE integer.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">decimal_check</td>
 <td align="left">check</td>
 <td align="left">Checks for variables that appear to be incorrectly
 listed as TYPE decimal.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left">misc_format_check</td>
 <td align="left">check</td>
 <td align="left">Checks miscellaneous dbGaP formatting requirements to
@@ -489,17 +498,23 @@ variable names do not contain “dbgap”; (4) there are no duplicate column
 names in the dictionary; and (5) column names falling after
 <code>VALUES</code> column are unnamed.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">description_check</td>
 <td align="left">check</td>
 <td align="left">Checks for unique and non-missing descriptions
 (VARDESC) for every variable in the data dictionary.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left">minmax_check</td>
 <td align="left">check</td>
 <td align="left">Checks for variables that have values exceeding the
 listed MIN or MAX.</td>
+</tr>
+<tr class="even">
+<td align="left">ascii_check</td>
+<td align="left">check</td>
+<td align="left">Scans for non-ASCII characters (e.g., with accents) and
+newline and carriage return characters (e.g., line breaks)</td>
 </tr>
 <tr class="odd">
 <td align="left">missing_value_check</td>
@@ -511,16 +526,19 @@ value codes.</td>
 <td align="left">complete_check</td>
 <td align="left">bulk check</td>
 <td align="left">Runs the entire workflow (field_check, pkg_field_check,
-dimension_check, name_check, id_check, row_check, NA_check, type_check,
-values_check, integer_check, decimal_check, misc_format_check,
-description_check, minmax_check, and missing_value_check).</td>
+dimension_check, name_check, id_check, duplicated_id_check, row_check,
+NA_check, type_check, values_check, integer_check, decimal_check,
+misc_format_check, description_check, minmax_check, ascii_check, and
+missing_value_check).</td>
 </tr>
 <tr class="odd">
 <td align="left">add_missing_fields</td>
 <td align="left">utility</td>
-<td align="left">Adds additional fields required by this package
-including variable type (‘TYPE’), minimum value (‘MIN’), and maximum
-value (‘MAX’).</td>
+<td align="left">Adds the fields this package needs but that may be
+missing from a data dictionary: variable type (‘TYPE’), minimum value
+(‘MIN’), and maximum value (‘MAX’), as well as units (‘UNITS’) and
+encoded values (‘VALUES’), which dbGaP allows to be omitted when they do
+not apply.</td>
 </tr>
 <tr class="even">
 <td align="left">name_correct</td>
@@ -553,47 +571,56 @@ first.</td>
 first.</td>
 </tr>
 <tr class="odd">
+<td align="left">ascii_cleaner</td>
+<td align="left">utility</td>
+<td align="left">Scans a data frame for common problematic characters
+and returns a cleaned version by: converting smart quotes (e.g., curved)
+to ASCII quotes (e.g., ” and ’); replacing accented characters with
+ASCII equivalents (e.g., e, n); removing newline and carriage return
+characters (that create line breaks)</td>
+</tr>
+<tr class="even">
 <td align="left">label_data</td>
 <td align="left">utility, awareness</td>
 <td align="left">Adds non-missing information from the data dictionary
 as attributes to the data.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left">value_meaning_table</td>
 <td align="left">utility, awareness</td>
 <td align="left">Generates a value-meaning table by parsing the VALUES
 fields.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">missingness_summary</td>
 <td align="left">awareness</td>
 <td align="left">Summarizes the amount of missingness in the data
 set.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left">value_missing_table</td>
 <td align="left">awareness</td>
 <td align="left">Checks for consistent usage of encoded values and
 missing value codes between the data dictionary and the data set.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">dictionary_search</td>
 <td align="left">awareness</td>
 <td align="left">Facilitates searches of the data dictionary.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left">check_report</td>
 <td align="left">bulk check, reporting</td>
 <td align="left">Generates a user-readable report of the checks run by
 the complete_check function.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">create_report</td>
 <td align="left">reporting, awareness</td>
 <td align="left">Generates a textual and graphical report of the
 selected variables in HTML format.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left">create_awareness_report</td>
 <td align="left">reporting, awareness</td>
 <td align="left">Generates an awareness report, calling
@@ -633,6 +660,15 @@ below).</p>
 <div id="read-in-your-subject-phenotype-data-into-ds.data." class="section level2" number="5.2">
 <h2><span class="header-section-number">5.2</span> Read in your Subject
 Phenotype data into <code>DS.data</code>.</h2>
+<p>A special note: To ensure that the checks run correctly, empty cells
+in your dataset and data dictionary must be read into R as NA (missing
+values)—not as empty strings (““). This is especially critical for the
+VALUES column in your data dictionary. If blank cells are mistakenly
+read as empty strings, some checks (like values_check()) may incorrectly
+expect encodings for variables that don’t require them (e.g., string,
+integer, or decimal variables). We strongly recommend using
+readr::read_csv() rather than base R’s read.csv(), as it handles missing
+values and column types more consistently.</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>DS.path <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">&quot;extdata&quot;</span>, <span class="st">&quot;DS_Example.txt&quot;</span>,</span>
 <span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>   <span class="at">package =</span> <span class="st">&quot;dbGaPCheckup&quot;</span>, <span class="at">mustWork=</span><span class="cn">TRUE</span>)</span>
 <span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>DS.data <span class="ot">&lt;-</span> <span class="fu">read.table</span>(DS.path, <span class="at">header=</span><span class="cn">TRUE</span>, <span class="at">sep=</span><span class="st">&quot;</span><span class="sc">\t</span><span class="st">&quot;</span>, <span class="at">quote=</span><span class="st">&quot;&quot;</span>, <span class="at">as.is =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
@@ -656,108 +692,167 @@ Phenotype data dictionary into <code>DD.dict</code>.</h2>
 <p>With many functions, specification of missing value codes are
 important for accurate results.</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>report <span class="ot">&lt;-</span> <span class="fu">check_report</span>(<span class="at">DD.dict =</span> DD.dict, <span class="at">DS.data =</span> DS.data, <span class="at">non.NA.missing.codes=</span><span class="fu">c</span>(<span class="sc">-</span><span class="dv">4444</span>, <span class="sc">-</span><span class="dv">9999</span>))</span>
-<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="co">#&gt; # A tibble: 15 × 3</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="co">#&gt; # A tibble: 17 × 3</span></span>
 <span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">#&gt;    Function            Status        Message                                    </span></span>
 <span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">#&gt;    &lt;chr&gt;               &lt;chr&gt;         &lt;chr&gt;                                      </span></span>
 <span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt;  1 field_check         Passed        Passed: required fields VARNAME, VARDESC, …</span></span>
 <span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt;  2 pkg_field_check     Failed        ERROR: not all package-level required fiel…</span></span>
 <span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt;  3 dimension_check     Passed        Passed: the variable count matches between…</span></span>
 <span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#&gt;  4 name_check          Passed        Passed: the variable names match between t…</span></span>
-<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="co">#&gt;  5 id_check            Passed        Passed: All ID variable checks passed.     </span></span>
-<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co">#&gt;  6 row_check           Passed        Passed: no blank or duplicate rows detecte…</span></span>
-<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="co">#&gt;  7 NA_check            Not attempted ERROR: Required pre-check pkg_field_check …</span></span>
-<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a><span class="co">#&gt;  8 type_check          Failed        ERROR: TYPE column not found. Consider usi…</span></span>
-<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a><span class="co">#&gt;  9 values_check        Not attempted ERROR: Required pre-check type_check faile…</span></span>
-<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a><span class="co">#&gt; 10 integer_check       Not attempted ERROR: Required pre-check pkg_field_check …</span></span>
-<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a><span class="co">#&gt; 11 decimal_check       Not attempted ERROR: Required pre-check pkg_field_check …</span></span>
-<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a><span class="co">#&gt; 12 misc_format_check   Passed        Passed: no check-specific formatting issue…</span></span>
-<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a><span class="co">#&gt; 13 description_check   Failed        ERROR: missing and duplicate descriptions …</span></span>
-<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a><span class="co">#&gt; 14 minmax_check        Not attempted ERROR: Required pre-check pkg_field_check …</span></span>
-<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a><span class="co">#&gt; 15 missing_value_check Not attempted ERROR: Required pre-check pkg_field_check …</span></span>
-<span id="cb6-20"><a href="#cb6-20" tabindex="-1"></a><span class="co">#&gt; --------------------</span></span>
-<span id="cb6-21"><a href="#cb6-21" tabindex="-1"></a><span class="co">#&gt; pkg_field_check: Failed </span></span>
-<span id="cb6-22"><a href="#cb6-22" tabindex="-1"></a><span class="co">#&gt; ERROR: not all package-level required fields are present in the data dictionary. Consider using the add_missing_fields function to auto fill these fields. </span></span>
-<span id="cb6-23"><a href="#cb6-23" tabindex="-1"></a><span class="co">#&gt; $pkg_field_check.Info</span></span>
-<span id="cb6-24"><a href="#cb6-24" tabindex="-1"></a><span class="co">#&gt;  TYPE   MIN   MAX </span></span>
-<span id="cb6-25"><a href="#cb6-25" tabindex="-1"></a><span class="co">#&gt; FALSE FALSE FALSE </span></span>
-<span id="cb6-26"><a href="#cb6-26" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb6-27"><a href="#cb6-27" tabindex="-1"></a><span class="co">#&gt; --------------------</span></span>
-<span id="cb6-28"><a href="#cb6-28" tabindex="-1"></a><span class="co">#&gt; type_check: Failed </span></span>
-<span id="cb6-29"><a href="#cb6-29" tabindex="-1"></a><span class="co">#&gt; ERROR: TYPE column not found. Consider using the add_missing_fields function to autofill TYPE. </span></span>
-<span id="cb6-30"><a href="#cb6-30" tabindex="-1"></a><span class="co">#&gt; $type_check.Info</span></span>
-<span id="cb6-31"><a href="#cb6-31" tabindex="-1"></a><span class="co">#&gt; [1] &quot;ERROR: TYPE column not found.&quot;</span></span>
-<span id="cb6-32"><a href="#cb6-32" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb6-33"><a href="#cb6-33" tabindex="-1"></a><span class="co">#&gt; --------------------</span></span>
-<span id="cb6-34"><a href="#cb6-34" tabindex="-1"></a><span class="co">#&gt; description_check: Failed </span></span>
-<span id="cb6-35"><a href="#cb6-35" tabindex="-1"></a><span class="co">#&gt; ERROR: missing and duplicate descriptions found in data dictionary. </span></span>
-<span id="cb6-36"><a href="#cb6-36" tabindex="-1"></a><span class="co">#&gt; $description_check.Info</span></span>
-<span id="cb6-37"><a href="#cb6-37" tabindex="-1"></a><span class="co">#&gt; # A tibble: 4 × 2</span></span>
-<span id="cb6-38"><a href="#cb6-38" tabindex="-1"></a><span class="co">#&gt;   VARNAME  VARDESC              </span></span>
-<span id="cb6-39"><a href="#cb6-39" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;    &lt;chr&gt;                </span></span>
-<span id="cb6-40"><a href="#cb6-40" tabindex="-1"></a><span class="co">#&gt; 1 PREGNANT &lt;NA&gt;                 </span></span>
-<span id="cb6-41"><a href="#cb6-41" tabindex="-1"></a><span class="co">#&gt; 2 REACT    &lt;NA&gt;                 </span></span>
-<span id="cb6-42"><a href="#cb6-42" tabindex="-1"></a><span class="co">#&gt; 3 HEIGHT   Height of participant</span></span>
-<span id="cb6-43"><a href="#cb6-43" tabindex="-1"></a><span class="co">#&gt; 4 WEIGHT   Height of participant</span></span>
-<span id="cb6-44"><a href="#cb6-44" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb6-45"><a href="#cb6-45" tabindex="-1"></a><span class="co">#&gt; --------------------</span></span></code></pre></div>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="co">#&gt;  5 id_check            Passed        Passed: all ID variable checks passed.     </span></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co">#&gt;  6 duplicated_id_check Passed        Passed: no duplicated SUBJECT_ID values fo…</span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="co">#&gt;  7 row_check           Passed        Passed: no blank or duplicate rows detecte…</span></span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a><span class="co">#&gt;  8 NA_check            Not attempted ERROR: Required pre-check pkg_field_check …</span></span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a><span class="co">#&gt;  9 type_check          Failed        ERROR: TYPE column not found. Consider usi…</span></span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a><span class="co">#&gt; 10 values_check        Not attempted ERROR: Required pre-check type_check faile…</span></span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a><span class="co">#&gt; 11 integer_check       Not attempted ERROR: Required pre-check pkg_field_check …</span></span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a><span class="co">#&gt; 12 decimal_check       Not attempted ERROR: Required pre-check pkg_field_check …</span></span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a><span class="co">#&gt; 13 misc_format_check   Passed        Passed: no check-specific formatting issue…</span></span>
+<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a><span class="co">#&gt; 14 description_check   Failed        ERROR: missing and duplicate descriptions …</span></span>
+<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a><span class="co">#&gt; 15 minmax_check        Not attempted ERROR: Required pre-check pkg_field_check …</span></span>
+<span id="cb6-20"><a href="#cb6-20" tabindex="-1"></a><span class="co">#&gt; 16 ascii_check         Passed        Passed: no non-ASCII characters detected i…</span></span>
+<span id="cb6-21"><a href="#cb6-21" tabindex="-1"></a><span class="co">#&gt; 17 missing_value_check Not attempted ERROR: Required pre-check pkg_field_check …</span></span>
+<span id="cb6-22"><a href="#cb6-22" tabindex="-1"></a><span class="co">#&gt; --------------------</span></span>
+<span id="cb6-23"><a href="#cb6-23" tabindex="-1"></a><span class="co">#&gt; pkg_field_check: Failed </span></span>
+<span id="cb6-24"><a href="#cb6-24" tabindex="-1"></a><span class="co">#&gt; ERROR: not all package-level required fields are present in the data dictionary. Consider using the add_missing_fields function to auto fill these fields. </span></span>
+<span id="cb6-25"><a href="#cb6-25" tabindex="-1"></a><span class="co">#&gt; $pkg_field_check.Info</span></span>
+<span id="cb6-26"><a href="#cb6-26" tabindex="-1"></a><span class="co">#&gt;  TYPE   MIN   MAX </span></span>
+<span id="cb6-27"><a href="#cb6-27" tabindex="-1"></a><span class="co">#&gt; FALSE FALSE FALSE </span></span>
+<span id="cb6-28"><a href="#cb6-28" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-29"><a href="#cb6-29" tabindex="-1"></a><span class="co">#&gt; --------------------</span></span>
+<span id="cb6-30"><a href="#cb6-30" tabindex="-1"></a><span class="co">#&gt; NA_check: Not attempted </span></span>
+<span id="cb6-31"><a href="#cb6-31" tabindex="-1"></a><span class="co">#&gt; ERROR: Required pre-check pkg_field_check failed. </span></span>
+<span id="cb6-32"><a href="#cb6-32" tabindex="-1"></a><span class="co">#&gt; $NA_check.Info</span></span>
+<span id="cb6-33"><a href="#cb6-33" tabindex="-1"></a><span class="co">#&gt; $NA_check.Info$Information</span></span>
+<span id="cb6-34"><a href="#cb6-34" tabindex="-1"></a><span class="co">#&gt;  TYPE   MIN   MAX </span></span>
+<span id="cb6-35"><a href="#cb6-35" tabindex="-1"></a><span class="co">#&gt; FALSE FALSE FALSE </span></span>
+<span id="cb6-36"><a href="#cb6-36" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-37"><a href="#cb6-37" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-38"><a href="#cb6-38" tabindex="-1"></a><span class="co">#&gt; --------------------</span></span>
+<span id="cb6-39"><a href="#cb6-39" tabindex="-1"></a><span class="co">#&gt; type_check: Failed </span></span>
+<span id="cb6-40"><a href="#cb6-40" tabindex="-1"></a><span class="co">#&gt; ERROR: TYPE column not found. Consider using the add_missing_fields function to autofill TYPE. </span></span>
+<span id="cb6-41"><a href="#cb6-41" tabindex="-1"></a><span class="co">#&gt; $type_check.Info</span></span>
+<span id="cb6-42"><a href="#cb6-42" tabindex="-1"></a><span class="co">#&gt; [1] &quot;ERROR: TYPE column not found.&quot;</span></span>
+<span id="cb6-43"><a href="#cb6-43" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-44"><a href="#cb6-44" tabindex="-1"></a><span class="co">#&gt; --------------------</span></span>
+<span id="cb6-45"><a href="#cb6-45" tabindex="-1"></a><span class="co">#&gt; values_check: Not attempted </span></span>
+<span id="cb6-46"><a href="#cb6-46" tabindex="-1"></a><span class="co">#&gt; ERROR: Required pre-check type_check failed. </span></span>
+<span id="cb6-47"><a href="#cb6-47" tabindex="-1"></a><span class="co">#&gt; $values_check.Info</span></span>
+<span id="cb6-48"><a href="#cb6-48" tabindex="-1"></a><span class="co">#&gt; $values_check.Info$Information</span></span>
+<span id="cb6-49"><a href="#cb6-49" tabindex="-1"></a><span class="co">#&gt; [1] &quot;ERROR: TYPE column not found.&quot;</span></span>
+<span id="cb6-50"><a href="#cb6-50" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-51"><a href="#cb6-51" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-52"><a href="#cb6-52" tabindex="-1"></a><span class="co">#&gt; --------------------</span></span>
+<span id="cb6-53"><a href="#cb6-53" tabindex="-1"></a><span class="co">#&gt; integer_check: Not attempted </span></span>
+<span id="cb6-54"><a href="#cb6-54" tabindex="-1"></a><span class="co">#&gt; ERROR: Required pre-check pkg_field_check failed. </span></span>
+<span id="cb6-55"><a href="#cb6-55" tabindex="-1"></a><span class="co">#&gt; $integer_check.Info</span></span>
+<span id="cb6-56"><a href="#cb6-56" tabindex="-1"></a><span class="co">#&gt; $integer_check.Info$Information</span></span>
+<span id="cb6-57"><a href="#cb6-57" tabindex="-1"></a><span class="co">#&gt;  TYPE   MIN   MAX </span></span>
+<span id="cb6-58"><a href="#cb6-58" tabindex="-1"></a><span class="co">#&gt; FALSE FALSE FALSE </span></span>
+<span id="cb6-59"><a href="#cb6-59" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-60"><a href="#cb6-60" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-61"><a href="#cb6-61" tabindex="-1"></a><span class="co">#&gt; --------------------</span></span>
+<span id="cb6-62"><a href="#cb6-62" tabindex="-1"></a><span class="co">#&gt; decimal_check: Not attempted </span></span>
+<span id="cb6-63"><a href="#cb6-63" tabindex="-1"></a><span class="co">#&gt; ERROR: Required pre-check pkg_field_check failed. </span></span>
+<span id="cb6-64"><a href="#cb6-64" tabindex="-1"></a><span class="co">#&gt; $decimal_check.Info</span></span>
+<span id="cb6-65"><a href="#cb6-65" tabindex="-1"></a><span class="co">#&gt; $decimal_check.Info$Information</span></span>
+<span id="cb6-66"><a href="#cb6-66" tabindex="-1"></a><span class="co">#&gt;  TYPE   MIN   MAX </span></span>
+<span id="cb6-67"><a href="#cb6-67" tabindex="-1"></a><span class="co">#&gt; FALSE FALSE FALSE </span></span>
+<span id="cb6-68"><a href="#cb6-68" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-69"><a href="#cb6-69" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-70"><a href="#cb6-70" tabindex="-1"></a><span class="co">#&gt; --------------------</span></span>
+<span id="cb6-71"><a href="#cb6-71" tabindex="-1"></a><span class="co">#&gt; description_check: Failed </span></span>
+<span id="cb6-72"><a href="#cb6-72" tabindex="-1"></a><span class="co">#&gt; ERROR: missing and duplicate descriptions found in data dictionary. </span></span>
+<span id="cb6-73"><a href="#cb6-73" tabindex="-1"></a><span class="co">#&gt; $description_check.Info</span></span>
+<span id="cb6-74"><a href="#cb6-74" tabindex="-1"></a><span class="co">#&gt; # A tibble: 4 × 2</span></span>
+<span id="cb6-75"><a href="#cb6-75" tabindex="-1"></a><span class="co">#&gt;   VARNAME  VARDESC              </span></span>
+<span id="cb6-76"><a href="#cb6-76" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;    &lt;chr&gt;                </span></span>
+<span id="cb6-77"><a href="#cb6-77" tabindex="-1"></a><span class="co">#&gt; 1 PREGNANT &lt;NA&gt;                 </span></span>
+<span id="cb6-78"><a href="#cb6-78" tabindex="-1"></a><span class="co">#&gt; 2 REACT    &lt;NA&gt;                 </span></span>
+<span id="cb6-79"><a href="#cb6-79" tabindex="-1"></a><span class="co">#&gt; 3 HEIGHT   Height of participant</span></span>
+<span id="cb6-80"><a href="#cb6-80" tabindex="-1"></a><span class="co">#&gt; 4 WEIGHT   Height of participant</span></span>
+<span id="cb6-81"><a href="#cb6-81" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-82"><a href="#cb6-82" tabindex="-1"></a><span class="co">#&gt; --------------------</span></span>
+<span id="cb6-83"><a href="#cb6-83" tabindex="-1"></a><span class="co">#&gt; minmax_check: Not attempted </span></span>
+<span id="cb6-84"><a href="#cb6-84" tabindex="-1"></a><span class="co">#&gt; ERROR: Required pre-check pkg_field_check failed. </span></span>
+<span id="cb6-85"><a href="#cb6-85" tabindex="-1"></a><span class="co">#&gt; $minmax_check.Info</span></span>
+<span id="cb6-86"><a href="#cb6-86" tabindex="-1"></a><span class="co">#&gt; $minmax_check.Info$Information</span></span>
+<span id="cb6-87"><a href="#cb6-87" tabindex="-1"></a><span class="co">#&gt;  TYPE   MIN   MAX </span></span>
+<span id="cb6-88"><a href="#cb6-88" tabindex="-1"></a><span class="co">#&gt; FALSE FALSE FALSE </span></span>
+<span id="cb6-89"><a href="#cb6-89" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-90"><a href="#cb6-90" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-91"><a href="#cb6-91" tabindex="-1"></a><span class="co">#&gt; --------------------</span></span>
+<span id="cb6-92"><a href="#cb6-92" tabindex="-1"></a><span class="co">#&gt; missing_value_check: Not attempted </span></span>
+<span id="cb6-93"><a href="#cb6-93" tabindex="-1"></a><span class="co">#&gt; ERROR: Required pre-check pkg_field_check failed. </span></span>
+<span id="cb6-94"><a href="#cb6-94" tabindex="-1"></a><span class="co">#&gt; $missing_value_check.Info</span></span>
+<span id="cb6-95"><a href="#cb6-95" tabindex="-1"></a><span class="co">#&gt; $missing_value_check.Info$Information</span></span>
+<span id="cb6-96"><a href="#cb6-96" tabindex="-1"></a><span class="co">#&gt;  TYPE   MIN   MAX </span></span>
+<span id="cb6-97"><a href="#cb6-97" tabindex="-1"></a><span class="co">#&gt; FALSE FALSE FALSE </span></span>
+<span id="cb6-98"><a href="#cb6-98" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-99"><a href="#cb6-99" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-100"><a href="#cb6-100" tabindex="-1"></a><span class="co">#&gt; --------------------</span></span>
+<span id="cb6-101"><a href="#cb6-101" tabindex="-1"></a><span class="co">#&gt; 8 of 17 checks passed (3 failed, 6 not attempted).</span></span></code></pre></div>
 <div id="if-needed-run-the-function-add_missing_fields-and-repeat-check_report" class="section level3" number="5.4.1">
 <h3><span class="header-section-number">5.4.1</span> If needed, run the
 function <code>add_missing_fields</code> and repeat
 <code>check_report</code></h3>
 <p>As described in more detail in the <code>dbGaPCheckup_vignette</code>
 vignette, some checks contain embedded “pre-checks” that must be passed
-before the check can be run. For example, As mentioned above, this
+before the check can be run. For example, as mentioned above, this
 package requires <code>MIN</code>, <code>MAX</code>, and
 <code>TYPE</code> fields in the data dictionary. We have created a
 function to auto fill these fields that can be used to get further along
 in the checks.</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>DD.dict.updated <span class="ot">&lt;-</span> <span class="fu">add_missing_fields</span>(DD.dict, DS.data)</span>
 <span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="co">#&gt; $Message</span></span>
-<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="co">#&gt; [1] &quot;CORRECTED ERROR: not all package-level required fields were present in the data dictionary. The missing fields have now been added! TYPE was inferred from the data, and MIN/MAX have been added as empty fields.&quot;</span></span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="co">#&gt; [1] &quot;CORRECTED ERROR: not all required fields were present in the data dictionary. The missing fields (listed below) have now been added! TYPE was inferred from the data, and any missing MIN, MAX, UNITS, or VALUES fields have been added as empty fields.&quot;</span></span>
 <span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co">#&gt; </span></span>
 <span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="co">#&gt; $Missing</span></span>
 <span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="co">#&gt; [1] &quot;TYPE&quot; &quot;MIN&quot;  &quot;MAX&quot;</span></span></code></pre></div>
 <p>Once the fields are added, you can return to run your checks.</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>report.v2 <span class="ot">&lt;-</span> <span class="fu">check_report</span>(<span class="at">DD.dict =</span> DD.dict.updated , <span class="at">DS.data =</span> DS.data, <span class="at">non.NA.missing.codes=</span><span class="fu">c</span>(<span class="sc">-</span><span class="dv">4444</span>, <span class="sc">-</span><span class="dv">9999</span>))</span>
-<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="co">#&gt; # A tibble: 15 × 3</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="co">#&gt; # A tibble: 17 × 3</span></span>
 <span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="co">#&gt;    Function            Status Message                                           </span></span>
 <span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="co">#&gt;    &lt;chr&gt;               &lt;chr&gt;  &lt;chr&gt;                                             </span></span>
 <span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="co">#&gt;  1 field_check         Passed Passed: required fields VARNAME, VARDESC, UNITS, …</span></span>
 <span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#&gt;  2 pkg_field_check     Passed Passed: package-level required fields TYPE, MIN, …</span></span>
 <span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="co">#&gt;  3 dimension_check     Passed Passed: the variable count matches between the da…</span></span>
 <span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co">#&gt;  4 name_check          Passed Passed: the variable names match between the data…</span></span>
-<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="co">#&gt;  5 id_check            Passed Passed: All ID variable checks passed.            </span></span>
-<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="co">#&gt;  6 row_check           Passed Passed: no blank or duplicate rows detected in da…</span></span>
-<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a><span class="co">#&gt;  7 NA_check            Passed Passed: no NA values detected in data set.        </span></span>
-<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a><span class="co">#&gt;  8 type_check          Passed Passed: All TYPE entries found are accepted by db…</span></span>
-<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a><span class="co">#&gt;  9 values_check        Passed Passed: all four VALUES checks look good.         </span></span>
-<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a><span class="co">#&gt; 10 integer_check       Passed Passed: all variables listed as TYPE integer appe…</span></span>
-<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a><span class="co">#&gt; 11 decimal_check       Passed Passed: all variables listed as TYPE decimal appe…</span></span>
-<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a><span class="co">#&gt; 12 misc_format_check   Passed Passed: no check-specific formatting issues ident…</span></span>
-<span id="cb8-17"><a href="#cb8-17" tabindex="-1"></a><span class="co">#&gt; 13 description_check   Failed ERROR: missing and duplicate descriptions found i…</span></span>
-<span id="cb8-18"><a href="#cb8-18" tabindex="-1"></a><span class="co">#&gt; 14 minmax_check        Passed Passed: when provided, all variables are within t…</span></span>
-<span id="cb8-19"><a href="#cb8-19" tabindex="-1"></a><span class="co">#&gt; 15 missing_value_check Failed ERROR: some variables have non-encoded missing va…</span></span>
-<span id="cb8-20"><a href="#cb8-20" tabindex="-1"></a><span class="co">#&gt; --------------------</span></span>
-<span id="cb8-21"><a href="#cb8-21" tabindex="-1"></a><span class="co">#&gt; description_check: Failed </span></span>
-<span id="cb8-22"><a href="#cb8-22" tabindex="-1"></a><span class="co">#&gt; ERROR: missing and duplicate descriptions found in data dictionary. </span></span>
-<span id="cb8-23"><a href="#cb8-23" tabindex="-1"></a><span class="co">#&gt; $description_check.Info</span></span>
-<span id="cb8-24"><a href="#cb8-24" tabindex="-1"></a><span class="co">#&gt; # A tibble: 4 × 2</span></span>
-<span id="cb8-25"><a href="#cb8-25" tabindex="-1"></a><span class="co">#&gt;   VARNAME  VARDESC              </span></span>
-<span id="cb8-26"><a href="#cb8-26" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;    &lt;chr&gt;                </span></span>
-<span id="cb8-27"><a href="#cb8-27" tabindex="-1"></a><span class="co">#&gt; 1 PREGNANT &lt;NA&gt;                 </span></span>
-<span id="cb8-28"><a href="#cb8-28" tabindex="-1"></a><span class="co">#&gt; 2 REACT    &lt;NA&gt;                 </span></span>
-<span id="cb8-29"><a href="#cb8-29" tabindex="-1"></a><span class="co">#&gt; 3 HEIGHT   Height of participant</span></span>
-<span id="cb8-30"><a href="#cb8-30" tabindex="-1"></a><span class="co">#&gt; 4 WEIGHT   Height of participant</span></span>
-<span id="cb8-31"><a href="#cb8-31" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb8-32"><a href="#cb8-32" tabindex="-1"></a><span class="co">#&gt; --------------------</span></span>
-<span id="cb8-33"><a href="#cb8-33" tabindex="-1"></a><span class="co">#&gt; missing_value_check: Failed </span></span>
-<span id="cb8-34"><a href="#cb8-34" tabindex="-1"></a><span class="co">#&gt; ERROR: some variables have non-encoded missing value codes. </span></span>
-<span id="cb8-35"><a href="#cb8-35" tabindex="-1"></a><span class="co">#&gt; $missing_value_check.Info</span></span>
-<span id="cb8-36"><a href="#cb8-36" tabindex="-1"></a><span class="co">#&gt;     VARNAME VALUE MEANING  PASS</span></span>
-<span id="cb8-37"><a href="#cb8-37" tabindex="-1"></a><span class="co">#&gt; 16 CUFFSIZE -9999    &lt;NA&gt; FALSE</span></span>
-<span id="cb8-38"><a href="#cb8-38" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb8-39"><a href="#cb8-39" tabindex="-1"></a><span class="co">#&gt; --------------------</span></span></code></pre></div>
-<p>Now we see that 13 out of 15 checks pass, but the workflow fails at
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="co">#&gt;  5 id_check            Passed Passed: all ID variable checks passed.            </span></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="co">#&gt;  6 duplicated_id_check Passed Passed: no duplicated SUBJECT_ID values found.    </span></span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a><span class="co">#&gt;  7 row_check           Passed Passed: no blank or duplicate rows detected in da…</span></span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a><span class="co">#&gt;  8 NA_check            Passed Passed: no NA values detected in data set.        </span></span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a><span class="co">#&gt;  9 type_check          Passed Passed: all TYPE entries found are accepted by db…</span></span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a><span class="co">#&gt; 10 values_check        Passed Passed: all five VALUES checks look good.         </span></span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a><span class="co">#&gt; 11 integer_check       Passed Passed: all variables listed as TYPE integer appe…</span></span>
+<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a><span class="co">#&gt; 12 decimal_check       Passed Passed: all variables listed as TYPE decimal appe…</span></span>
+<span id="cb8-17"><a href="#cb8-17" tabindex="-1"></a><span class="co">#&gt; 13 misc_format_check   Passed Passed: no check-specific formatting issues ident…</span></span>
+<span id="cb8-18"><a href="#cb8-18" tabindex="-1"></a><span class="co">#&gt; 14 description_check   Failed ERROR: missing and duplicate descriptions found i…</span></span>
+<span id="cb8-19"><a href="#cb8-19" tabindex="-1"></a><span class="co">#&gt; 15 minmax_check        Passed Passed: when provided, all variables are within t…</span></span>
+<span id="cb8-20"><a href="#cb8-20" tabindex="-1"></a><span class="co">#&gt; 16 ascii_check         Passed Passed: no non-ASCII characters detected in data …</span></span>
+<span id="cb8-21"><a href="#cb8-21" tabindex="-1"></a><span class="co">#&gt; 17 missing_value_check Failed ERROR: some variables have non-encoded missing va…</span></span>
+<span id="cb8-22"><a href="#cb8-22" tabindex="-1"></a><span class="co">#&gt; --------------------</span></span>
+<span id="cb8-23"><a href="#cb8-23" tabindex="-1"></a><span class="co">#&gt; description_check: Failed </span></span>
+<span id="cb8-24"><a href="#cb8-24" tabindex="-1"></a><span class="co">#&gt; ERROR: missing and duplicate descriptions found in data dictionary. </span></span>
+<span id="cb8-25"><a href="#cb8-25" tabindex="-1"></a><span class="co">#&gt; $description_check.Info</span></span>
+<span id="cb8-26"><a href="#cb8-26" tabindex="-1"></a><span class="co">#&gt; # A tibble: 4 × 2</span></span>
+<span id="cb8-27"><a href="#cb8-27" tabindex="-1"></a><span class="co">#&gt;   VARNAME  VARDESC              </span></span>
+<span id="cb8-28"><a href="#cb8-28" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;    &lt;chr&gt;                </span></span>
+<span id="cb8-29"><a href="#cb8-29" tabindex="-1"></a><span class="co">#&gt; 1 PREGNANT &lt;NA&gt;                 </span></span>
+<span id="cb8-30"><a href="#cb8-30" tabindex="-1"></a><span class="co">#&gt; 2 REACT    &lt;NA&gt;                 </span></span>
+<span id="cb8-31"><a href="#cb8-31" tabindex="-1"></a><span class="co">#&gt; 3 HEIGHT   Height of participant</span></span>
+<span id="cb8-32"><a href="#cb8-32" tabindex="-1"></a><span class="co">#&gt; 4 WEIGHT   Height of participant</span></span>
+<span id="cb8-33"><a href="#cb8-33" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-34"><a href="#cb8-34" tabindex="-1"></a><span class="co">#&gt; --------------------</span></span>
+<span id="cb8-35"><a href="#cb8-35" tabindex="-1"></a><span class="co">#&gt; missing_value_check: Failed </span></span>
+<span id="cb8-36"><a href="#cb8-36" tabindex="-1"></a><span class="co">#&gt; ERROR: some variables have non-encoded missing value codes. </span></span>
+<span id="cb8-37"><a href="#cb8-37" tabindex="-1"></a><span class="co">#&gt; $missing_value_check.Info</span></span>
+<span id="cb8-38"><a href="#cb8-38" tabindex="-1"></a><span class="co">#&gt;     VARNAME VALUE MEANING  PASS</span></span>
+<span id="cb8-39"><a href="#cb8-39" tabindex="-1"></a><span class="co">#&gt; 16 CUFFSIZE -9999    &lt;NA&gt; FALSE</span></span>
+<span id="cb8-40"><a href="#cb8-40" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-41"><a href="#cb8-41" tabindex="-1"></a><span class="co">#&gt; --------------------</span></span>
+<span id="cb8-42"><a href="#cb8-42" tabindex="-1"></a><span class="co">#&gt; 15 of 17 checks passed (2 failed).</span></span></code></pre></div>
+<p>Now we see that 15 out of 17 checks pass, but the workflow fails at
 <code>description_check</code> and <code>missing_value_check</code>.
 Specifically, in <code>description_check</code> we see that variables
 <code>PREGNANT</code> and <code>REACT</code> were identified as having
@@ -823,6 +918,13 @@ for future use!</p>
 <span id="cb10-20"><a href="#cb10-20" tabindex="-1"></a>labelled<span class="sc">::</span><span class="fu">na_values</span>(DS_labelled_data<span class="sc">$</span>HX_DEPRESSION)</span>
 <span id="cb10-21"><a href="#cb10-21" tabindex="-1"></a><span class="co">#&gt; missing value </span></span>
 <span id="cb10-22"><a href="#cb10-22" tabindex="-1"></a><span class="co">#&gt;         -9999</span></span></code></pre></div>
+<p>Note that the label_data() function applies
+labelled::set_variable_labels() — it is designed for cases where (1) you
+are working in R with packages that support variable labels (e.g.,
+haven, labelled — see below) or (2) you plan to export your data to
+environments like SPSS or SAS that can read and display variable labels.
+If you are writing the data to a .csv file, you will not see a
+difference since label metadata are unsupported.</p>
 </div>
 </div>
 <div id="contact-information" class="section level1" number="6">
@@ -844,6 +946,8 @@ awareness reports were inspired by an elegant 2016 homework answer
 submitted by Tanbin Rahman in our HUGEN 2070 course ‘Bioinformatics for
 Human Genetics’. We would also like to thank Nick Moshgat for testing
 and providing feedback on our package during development.</p>
+<p>ChatGPT 4o and Claude (Anthropic) were used to support changes in
+v1.2.0; all changes were reviewed and tested by the authors.</p>
 </div>
 
 
